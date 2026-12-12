@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaks Zone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'accent': '#FFD700',
+                        'bg-primary': '#0A0A0A',
+                        'bg-secondary': '#111111',
+                        'bg-card': '#1A1A1A'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A0A0A;
+            color: #FFFFFF;
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .model-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Center model name text on all screen sizes */
+        .model-card h3 {
+            text-align: center;
+        }
+
+        /* Main hero hierarchy */
+        .hero-section {
+            padding-top: clamp(6.5rem, 10vw, 8rem);
+            padding-bottom: clamp(1rem, 2.5vw, 2rem);
+        }
+
+        .hero-inner {
+            width: 100%;
+        }
+
+        .hero-title {
+            max-width: 100%;
+            margin: 0 auto;
+            color: #ffd700;
+            font-size: clamp(2rem, 7vw, 5rem);
+            letter-spacing: -0.035em;
+            line-height: 1.02;
+            text-shadow:
+                0 0 12px rgba(255, 215, 0, 0.18),
+                0 0 28px rgba(255, 215, 0, 0.1);
+        }
+
+        .hero-subtitle {
+            max-width: 100%;
+            margin: clamp(1rem, 2.2vw, 1.75rem) auto 0;
+            color: #fff;
+            font-size: clamp(1.2rem, 3.15vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.18;
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, 0.12),
+                0 0 22px rgba(255, 215, 0, 0.08);
+            animation: heroSubtitlePulse 6.8s ease-in-out infinite;
+        }
+
+        .faq-heading-mobile {
+            display: none;
+        }
+        
+        .pricing-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .pricing-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.2);
+        }
+
+        /* Isolated desktop Premium Pack popup */
+        @media (min-width: 768px) {
+            #entryPopup.modal.active {
+                align-items: center;
+                justify-content: center;
+                padding: 1.25rem;
+            }
+
+            #entryPopup .premium-popup-desktop {
+                display: block !important;
+                width: min(94vw, 800px) !important;
+                max-width: 800px !important;
+                margin: 0 auto;
+                padding: 0;
+            }
+
+            #entryPopup .premium-popup-shell {
+                position: relative;
+                padding: clamp(2rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 2.5rem) 2rem !important;
+                border: 1px solid rgba(255, 215, 0, 0.2);
+                border-radius: 1.5rem;
+                background:
+                    radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.08), transparent 42%),
+                    linear-gradient(145deg, #171717, #0d0d0d);
+                box-shadow:
+                    0 24px 70px rgba(0, 0, 0, 0.58),
+                    0 0 34px rgba(255, 215, 0, 0.08);
+            }
+
+            #entryPopup .premium-popup-close {
+                position: absolute;
+                top: 1.25rem;
+                right: 1.25rem;
+                display: grid;
+                width: 2.75rem;
+                height: 2.75rem;
+                min-width: 44px;
+                min-height: 44px;
+                place-items: center;
+                border: 0;
+                border-radius: 9999px;
+                background: rgba(255, 255, 255, 0.04);
+                color: #9ca3af;
+                font-size: 2rem;
+                line-height: 1;
+                transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            }
+
+            #entryPopup .premium-popup-close:hover,
+            #entryPopup .premium-popup-close:focus-visible {
+                background: rgba(255, 215, 0, 0.12);
+                color: #ffd700;
+            }
+
+            #entryPopup .premium-popup-close:active {
+                transform: scale(0.94);
+            }
+
+            #entryPopup .premium-popup-title {
+                margin: 0 0 0.45rem;
+                color: #fff;
+                font-family: 'Poppins', sans-serif;
+                font-size: clamp(2.15rem, 4.5vw, 2.75rem);
+                font-weight: 700;
+                letter-spacing: 0.015em;
+                line-height: 1.05;
+                text-align: center;
+                text-shadow: 0 0 22px rgba(255, 215, 0, 0.12);
+            }
+
+            #entryPopup .premium-popup-subtitle {
+                margin: 0 0 0.95rem;
+                color: #9ca3af;
+                font-family: 'Inter', sans-serif;
+                font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+                font-weight: 500;
+                letter-spacing: 0.005em;
+                line-height: 1.35;
+                text-align: center;
+            }
+
+            #entryPopup .premium-popup-grid {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: clamp(1rem, 1.5vw, 1.25rem) !important;
+            }
+
+            #entryPopup .premium-popup-card {
+                display: flex !important;
+                min-width: 0;
+                height: 20.5rem;
+                min-height: 20.5rem;
+                flex-direction: column;
+                justify-content: center;
+                padding: 1.5rem 1.15rem 1.25rem !important;
+                border: 2px solid #4b5563;
+                border-radius: 1.25rem;
+                background: linear-gradient(145deg, #1f2937, #111827);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+                text-align: center;
+                transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            }
+
+            #entryPopup .premium-popup-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 18px 34px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1);
+            }
+
+            #entryPopup .premium-popup-card--popular {
+                border-color: #ffd700;
+                background: linear-gradient(145deg, rgba(255, 215, 0, 0.08), #111827 72%);
+                animation: entryPremiumPulse 6s ease-in-out infinite;
+            }
+
+            #entryPopup .premium-popup-card--popular:hover {
+                animation-play-state: paused;
+            }
+
+            #entryPopup .premium-popup-badge-slot {
+                height: 1.5rem;
+                margin-bottom: 0.55rem;
+            }
+
+            #entryPopup .premium-popup-badge {
+                display: inline-flex;
+                min-height: 1.5rem;
+                width: max-content;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 0.55rem;
+                margin-right: auto;
+                margin-left: auto;
+                padding: 0.25rem 0.6rem;
+                border-radius: 9999px;
+                background: #ffd700;
+                color: #111827;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.65rem;
+                font-weight: 700;
+                line-height: 1.15;
+            }
+
+            #entryPopup .premium-popup-plan-name {
+                margin: 0 0 0.9rem;
+                color: #fff;
+                font-family: 'Inter', sans-serif;
+                font-size: 1.4rem;
+                font-weight: 700;
+                letter-spacing: -0.015em;
+                line-height: 1.2;
+            }
+
+            #entryPopup .premium-popup-price-group {
+                display: flex;
+                flex: 0 0 auto;
+                flex-direction: column;
+                justify-content: flex-start;
+                margin-bottom: 1.75rem;
+            }
+
+            #entryPopup .premium-popup-price {
+                display: block !important;
+                color: #ffd700 !important;
+                font-family: 'Inter', sans-serif !important;
+                font-size: clamp(2.8rem, 4vw, 3.25rem) !important;
+                font-weight: 800 !important;
+                font-variant-numeric: tabular-nums;
+                letter-spacing: -0.045em;
+                line-height: 1 !important;
+                text-align: center;
+                text-shadow: 0 0 18px rgba(255, 215, 0, 0.12);
+                white-space: nowrap;
+            }
+
+            #entryPopup .premium-popup-period {
+                display: block !important;
+                margin-top: 0.35rem;
+                color: #9ca3af !important;
+                font-family: 'Inter', sans-serif !important;
+                font-size: 1rem !important;
+                font-weight: 500 !important;
+                letter-spacing: 0.015em;
+                line-height: 1.2 !important;
+                text-align: center;
+            }
+
+            #entryPopup .premium-popup-action {
+                display: flex !important;
+                width: 86%;
+                min-height: 50px;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto;
+                padding: 0.75rem 1rem;
+                border-radius: 9999px;
+                background: #ffd700;
+                color: #111827;
+                font-family: 'Inter', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+                line-height: 1;
+                text-align: center;
+                text-decoration: none;
+                box-shadow: 0 8px 18px rgba(255, 215, 0, 0.12);
+                transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            #entryPopup .premium-popup-action:hover,
+            #entryPopup .premium-popup-action:focus-visible {
+                background: #ffe44d;
+                box-shadow: 0 10px 22px rgba(255, 215, 0, 0.28);
+                transform: translateY(-2px) scale(1.015);
+            }
+
+            #entryPopup .premium-popup-action:active {
+                transform: scale(0.98);
+            }
+        }
+
+        @keyframes entryPremiumPulse {
+            0%, 100% {
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2), 0 0 12px rgba(255, 215, 0, 0.08);
+            }
+            50% {
+                box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24), 0 0 24px rgba(255, 215, 0, 0.16);
+            }
+        }
+
+        @keyframes premiumPackTitlePulse {
+            0%, 100% {
+                text-shadow:
+                    0 0 10px rgba(255, 215, 0, 0.14),
+                    0 0 22px rgba(255, 215, 0, 0.07);
+            }
+            50% {
+                text-shadow:
+                    0 0 16px rgba(255, 215, 0, 0.28),
+                    0 0 34px rgba(255, 215, 0, 0.13);
+            }
+        }
+
+        @keyframes heroSubtitlePulse {
+            0%, 100% {
+                text-shadow:
+                    0 0 10px rgba(255, 255, 255, 0.12),
+                    0 0 22px rgba(255, 215, 0, 0.08);
+            }
+            50% {
+                text-shadow:
+                    0 0 14px rgba(255, 255, 255, 0.2),
+                    0 0 30px rgba(255, 215, 0, 0.16);
+            }
+        }
+
+        #premium-pack > div > h2 {
+            animation: premiumPackTitlePulse 6.5s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #entryPopup .premium-popup-card,
+            #entryPopup .premium-popup-action,
+            #premium-pack > div > h2,
+            .hero-subtitle {
+                animation: none;
+                transition: none;
+            }
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+        
+        .faq-answer.active {
+            max-height: 500px;
+            padding-top: 0.5rem;
+            padding-bottom: 1.5rem;
+        }
+        
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-icon.active {
+            transform: rotate(180deg);
+        }
+
+        /* Highlight the purchase-verification FAQ without changing the others */
+        .important-faq {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border-color: rgba(255, 215, 0, 0.48);
+            background:
+                linear-gradient(135deg, rgba(255, 215, 0, 0.09), rgba(17, 17, 17, 0.98) 42%, rgba(255, 215, 0, 0.04));
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.08),
+                0 0 22px rgba(255, 215, 0, 0.13),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            animation: importantFaqPulse 5.4s ease-in-out infinite;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .important-faq::before {
+            position: absolute;
+            z-index: 0;
+            inset: 0;
+            content: "";
+            background: linear-gradient(
+                108deg,
+                transparent 18%,
+                rgba(255, 255, 255, 0.04) 38%,
+                rgba(255, 255, 255, 0.42) 49%,
+                rgba(255, 255, 255, 0.04) 60%,
+                transparent 80%
+            );
+            transform: translateX(-130%);
+            animation: importantFaqShine 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .important-faq > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .important-faq:hover {
+            border-color: rgba(255, 238, 130, 0.78);
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.14),
+                0 0 30px rgba(255, 215, 0, 0.23),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation-name: importantFaqHoverPulse;
+            animation-duration: 2.2s;
+            transform: translateY(-1px);
+        }
+
+        .important-faq.is-open {
+            border-color: rgba(255, 215, 0, 0.92);
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.2),
+                0 0 34px rgba(255, 215, 0, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            animation-name: importantFaqOpenPulse;
+            animation-duration: 3.4s;
+        }
+
+        .important-faq-trigger {
+            background: rgba(255, 215, 0, 0.035);
+        }
+
+        .important-faq-trigger:hover {
+            background: rgba(255, 215, 0, 0.09);
+        }
+
+        .important-faq .telegram-support-link {
+            display: inline-flex;
+            max-width: 100%;
+            align-items: center;
+            gap: 0.35rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.5);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .important-faq .telegram-support-link:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .support-section {
+            padding: clamp(2.5rem, 5vw, 4rem) 1rem;
+            background: #0a0a0a;
+        }
+
+        .support-card {
+            width: min(100%, 42rem);
+            margin: 0 auto;
+            padding: clamp(1.35rem, 3vw, 2rem);
+            border: 1px solid rgba(255, 215, 0, 0.28);
+            border-radius: 1.25rem;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.09), transparent 58%),
+                linear-gradient(145deg, rgba(24, 24, 24, 0.98), rgba(13, 13, 13, 0.98));
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.05),
+                0 0 24px rgba(255, 215, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            text-align: center;
+        }
+
+        .support-heading {
+            color: #ffd700;
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.15rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            text-shadow:
+                0 0 10px rgba(255, 215, 0, 0.25),
+                0 0 22px rgba(255, 215, 0, 0.12);
+        }
+
+        .support-intro {
+            margin-top: 0.65rem;
+            color: #fff;
+            font-size: clamp(0.95rem, 2vw, 1.05rem);
+        }
+
+        .support-contacts {
+            display: flex;
+            justify-content: center;
+            gap: 0.45rem 1.5rem;
+            margin-top: 0.85rem;
+            color: #d1d5db;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            line-height: 1.5;
+        }
+
+        .support-contact {
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.35rem;
+            min-width: 0;
+        }
+
+        .support-contact-label {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .support-link {
+            color: #ffd700;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            text-decoration: none;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .support-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.65);
+        }
+
+        @media (max-width: 480px) {
+            .support-section {
+                padding: 2.25rem 1rem;
+            }
+
+            .support-card {
+                padding: 1.35rem 1rem;
+            }
+
+            .support-contacts {
+                flex-direction: column;
+                gap: 0.45rem;
+            }
+
+            .support-contact {
+                flex-wrap: wrap;
+            }
+        }
+
+        @keyframes importantFaqPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.08),
+                    0 0 18px rgba(255, 215, 0, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.14),
+                    0 0 26px rgba(255, 215, 0, 0.18),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            }
+        }
+
+        @keyframes importantFaqShine {
+            0%, 62% {
+                transform: translateX(-130%);
+            }
+            80%, 100% {
+                transform: translateX(130%);
+            }
+        }
+
+        @keyframes importantFaqHoverPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.14),
+                    0 0 26px rgba(255, 215, 0, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 238, 130, 0.24),
+                    0 0 36px rgba(255, 215, 0, 0.34),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            }
+        }
+
+        @keyframes importantFaqOpenPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.2),
+                    0 0 28px rgba(255, 215, 0, 0.24),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 238, 130, 0.3),
+                    0 0 40px rgba(255, 215, 0, 0.36),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .important-faq,
+            .important-faq::before {
+                animation: none;
+                transition: none;
+            }
+        }
+
+        /* Keep the highlighted FAQ compact on narrow screens */
+        @media (max-width: 480px) {
+            .important-faq-trigger {
+                padding: 1rem;
+            }
+
+            .important-faq-trigger h3 {
+                padding-right: 0.65rem;
+                font-size: 1rem;
+                line-height: 1.3;
+            }
+
+            .important-faq-trigger svg {
+                width: 1.25rem;
+                height: 1.25rem;
+            }
+
+            .important-faq .faq-answer {
+                padding-right: 1rem;
+                padding-left: 1rem;
+                font-size: 0.9rem;
+                line-height: 1.45;
+            }
+
+            .important-faq .faq-answer.active {
+                max-height: 700px;
+                padding-top: 0.35rem;
+                padding-bottom: 1rem;
+            }
+
+            .important-faq .faq-answer p {
+                overflow-wrap: anywhere;
+            }
+
+            .important-faq .faq-answer p + p {
+                margin-top: 0.55rem;
+            }
+
+            .important-faq .telegram-support-link {
+                display: flex;
+                width: 100%;
+                min-height: 2.5rem;
+                justify-content: center;
+                padding: 0.55rem 0.6rem;
+                border: 1px solid rgba(255, 215, 0, 0.5);
+                border-radius: 0.7rem;
+                background: #ffd700;
+                color: #111827;
+                font-size: clamp(0.68rem, 2.8vw, 0.84rem);
+                line-height: 1.15;
+                text-align: center;
+                white-space: normal;
+            }
+        }
+
+        @media (max-width: 359px) {
+            .important-faq .telegram-support-link {
+                font-size: 0.66rem;
+                white-space: normal;
+            }
+        }
+        
+        /* Nav button styles */
+        nav button {
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* Primary navbar CTA */
+        .faq-cta {
+            position: relative;
+            isolation: isolate;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.7rem 1.15rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.72);
+            border-radius: 9999px;
+            color: #fff;
+            background:
+                linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(25, 28, 36, 0.98) 56%, rgba(255, 215, 0, 0.1));
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.12),
+                0 0 20px rgba(255, 215, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            line-height: 1;
+            text-decoration: none;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+            animation: faqCtaPulse 4.8s ease-in-out infinite;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .faq-cta::before {
+            position: absolute;
+            z-index: 0;
+            inset: 0;
+            content: "";
+            background: linear-gradient(
+                108deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.06) 38%,
+                rgba(255, 255, 255, 0.68) 49%,
+                rgba(255, 255, 255, 0.06) 60%,
+                transparent 78%
+            );
+            transform: translateX(-130%);
+            animation: faqCtaShine 5.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .faq-cta:hover {
+            border-color: rgba(255, 238, 130, 0.96);
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.22),
+                0 0 30px rgba(255, 215, 0, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            animation-name: faqCtaHoverPulse;
+            animation-duration: 1.8s;
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        .faq-cta:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .faq-cta:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        /* Secondary navbar preview action */
+        .preview-cta {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.7rem 1.15rem;
+            border: 1px solid rgba(255, 238, 130, 0.9);
+            border-radius: 9999px;
+            color: #171717;
+            background: linear-gradient(135deg, #ffe45b, #f2c300);
+            box-shadow:
+                0 0 0 1px rgba(255, 215, 0, 0.08),
+                0 0 14px rgba(255, 215, 0, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: 700;
+            letter-spacing: 0.015em;
+            line-height: 1;
+            white-space: nowrap;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .preview-cta:hover {
+            box-shadow:
+                0 0 0 1px rgba(255, 238, 130, 0.22),
+                0 0 22px rgba(255, 215, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.58);
+            filter: brightness(1.04);
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        .preview-cta:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .preview-cta:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .faq-cta-label {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes faqCtaPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.12),
+                    0 0 17px rgba(255, 215, 0, 0.16),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.18),
+                    0 0 24px rgba(255, 215, 0, 0.28),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            }
+        }
+
+        @keyframes faqCtaShine {
+            0%, 58% {
+                transform: translateX(-130%);
+            }
+            76%, 100% {
+                transform: translateX(130%);
+            }
+        }
+
+        @keyframes faqCtaHoverPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 215, 0, 0.22),
+                    0 0 26px rgba(255, 215, 0, 0.32),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(255, 238, 130, 0.32),
+                    0 0 36px rgba(255, 215, 0, 0.48),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            }
+        }
+
+        .faq-nav-mobile {
+            min-width: 0;
+        }
+
+        .faq-cta--mobile {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        @media (max-width: 480px) {
+            .faq-nav-mobile {
+                gap: clamp(0.4rem, 2.5vw, 0.75rem);
+            }
+
+            .faq-cta--mobile {
+                min-height: 42px;
+                padding-right: clamp(0.55rem, 3vw, 0.9rem);
+                padding-left: clamp(0.55rem, 3vw, 0.9rem);
+                font-size: clamp(0.67rem, 3.15vw, 0.82rem);
+                letter-spacing: 0.01em;
+            }
+
+            .faq-nav-mobile > button {
+                flex: 0 0 auto;
+                padding-right: clamp(0.65rem, 3vw, 1rem);
+                padding-left: clamp(0.65rem, 3vw, 1rem);
+            }
+
+            .preview-cta--mobile {
+                min-height: 42px;
+                padding-right: clamp(0.65rem, 3vw, 1rem);
+                padding-left: clamp(0.65rem, 3vw, 1rem);
+                font-size: clamp(0.72rem, 3.25vw, 0.86rem);
+            }
+        }
+
+        @media (max-width: 374px) {
+            .faq-nav-mobile {
+                gap: 0.35rem;
+            }
+
+            .faq-cta--mobile {
+                padding-right: 0.5rem;
+                padding-left: 0.5rem;
+                font-size: 0.65rem;
+            }
+
+            .faq-nav-mobile > button {
+                padding-right: 0.6rem;
+                padding-left: 0.6rem;
+            }
+
+            .preview-cta--mobile {
+                padding-right: 0.6rem;
+                padding-left: 0.6rem;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .faq-cta,
+            .faq-cta::before,
+            .preview-cta {
+                animation: none;
+                transition: none;
+            }
+        }
+        
+        /* ── MOBILE ENTRY POPUP ── */
+        @media (max-width: 768px) {
+
+            /* Overlay anchors to bottom for the mobile sheet */
+            #entryPopup.modal.active {
+                align-items: flex-end;
+                padding: 0;
+                overflow: hidden;
+            }
+
+            /* Hide the desktop wrapper on mobile */
+            #entryPopup > div:first-child {
+                display: none !important;
+            }
+
+            /* Mobile Premium Pack popup */
+            #mobileSheet.mobile-sheet {
+                position: fixed;
+                right: 0.75rem;
+                bottom: 0.75rem;
+                left: 0.75rem;
+                width: auto;
+                max-width: calc(100vw - 1.5rem);
+                max-height: calc(100dvh - 1.5rem);
+                box-sizing: border-box;
+                overflow-x: hidden;
+                overflow-y: auto;
+                border: 1px solid rgba(255, 215, 0, 0.16);
+                border-radius: 1.5rem;
+                background: #111118;
+                box-shadow:
+                    0 20px 55px rgba(0, 0, 0, 0.55),
+                    0 0 24px rgba(255, 215, 0, 0.08);
+                overscroll-behavior: contain;
+            }
+
+            #mobileSheet .mobile-sheet-close {
+                position: absolute;
+                z-index: 2;
+                top: 0.65rem;
+                right: 0.7rem;
+                display: grid;
+                width: 2.75rem;
+                height: 2.75rem;
+                min-width: 44px;
+                min-height: 44px;
+                place-items: center;
+                padding: 0;
+                border: 0;
+                border-radius: 9999px;
+                background: rgba(255, 255, 255, 0.04);
+                color: #9ca3af;
+                font-size: 1.75rem;
+                line-height: 1;
+                cursor: pointer;
+                transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            }
+
+            #mobileSheet .mobile-sheet-close:hover,
+            #mobileSheet .mobile-sheet-close:focus-visible {
+                background: rgba(255, 215, 0, 0.12);
+                color: #ffd700;
+            }
+
+            #mobileSheet .mobile-sheet-close:active {
+                transform: scale(0.94);
+            }
+
+            #mobileSheet .mobile-sheet-header {
+                padding: 1.15rem 3.5rem 0.65rem 1.25rem;
+                text-align: center;
+            }
+
+            #mobileSheet .mobile-sheet-title {
+                color: #fff;
+                font-family: 'Poppins', sans-serif;
+                font-size: clamp(1.55rem, 7vw, 1.85rem);
+                font-weight: 700;
+                letter-spacing: 0.02em;
+                line-height: 1.1;
+            }
+
+            #mobileSheet .mobile-sheet-subtitle {
+                margin-top: 0.35rem;
+                color: #cbd5e1;
+                font-family: 'Inter', sans-serif;
+                font-size: clamp(0.82rem, 3.5vw, 0.95rem);
+                font-weight: 600;
+                line-height: 1.3;
+            }
+
+            #mobileSheet .mobile-sheet-plans {
+                display: flex;
+                flex-direction: column;
+                gap: 0.65rem;
+                padding: 0.35rem 0.75rem 1rem;
+            }
+
+            #mobileSheet .mobile-plan {
+                display: grid;
+                min-width: 0;
+                min-height: 4.5rem;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 0.7rem;
+                padding: 0.7rem 0.8rem;
+                box-sizing: border-box;
+                border: 1.5px solid #2d3748;
+                border-radius: 1rem;
+                background: linear-gradient(135deg, #1c2333, #111827);
+                transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            #mobileSheet .mobile-plan:active {
+                transform: translateY(1px);
+            }
+
+            #mobileSheet .mobile-plan--popular {
+                border-width: 2px;
+                border-color: #ffd700;
+                background: linear-gradient(135deg, rgba(255, 215, 0, 0.13), #111827);
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.12);
+            }
+
+            #mobileSheet .mobile-plan-info {
+                min-width: 0;
+            }
+
+            #mobileSheet .mobile-plan-heading {
+                display: flex;
+                min-width: 0;
+                align-items: center;
+                gap: 0.45rem;
+            }
+
+            #mobileSheet .mobile-plan-name {
+                min-width: 0;
+                overflow: hidden;
+                color: #fff;
+                font-family: 'Poppins', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                line-height: 1.2;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            #mobileSheet .mobile-plan-badge {
+                flex-shrink: 0;
+                padding: 0.2rem 0.55rem;
+                border-radius: 9999px;
+                background: #ffd700;
+                color: #111;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.58rem;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                line-height: 1.1;
+            }
+
+            #mobileSheet .mobile-plan-price {
+                display: flex;
+                align-items: baseline;
+                gap: 0.25rem;
+                margin-top: 0.25rem;
+                white-space: nowrap;
+            }
+
+            #mobileSheet .mobile-plan-amount {
+                color: #ffd700;
+                font-size: clamp(1.35rem, 6vw, 1.65rem);
+                font-weight: 700;
+                line-height: 1;
+            }
+
+            #mobileSheet .mobile-plan-period {
+                color: #9ca3af;
+                font-size: 0.72rem;
+                line-height: 1;
+            }
+
+            #mobileSheet .mobile-plan-action {
+                display: inline-flex;
+                min-width: 6.5rem;
+                min-height: 44px;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                padding: 0.65rem 0.85rem;
+                border-radius: 9999px;
+                background: #ffd700;
+                color: #111;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.78rem;
+                font-weight: 700;
+                line-height: 1;
+                text-decoration: none;
+                white-space: nowrap;
+                transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            #mobileSheet .mobile-plan-action:hover,
+            #mobileSheet .mobile-plan-action:focus-visible {
+                background: #ffe44d;
+                box-shadow: 0 0 16px rgba(255, 215, 0, 0.28);
+                transform: translateY(-1px);
+            }
+
+            #mobileSheet .mobile-plan-action:active {
+                transform: scale(0.97);
+            }
+
+            #premiumModal h2 {
+                text-align: center !important;
+                font-size: 1.75rem;
+            }
+            
+            /* Mobile — Hero and gallery spacing */
+            .hero-section {
+                padding-top: 6.5rem;
+                padding-bottom: 0.75rem;
+            }
+
+            #gallery {
+                padding-top: 1rem;
+                padding-bottom: 2rem;
+            }
+
+            /* Mobile — model grid tighter gap */
+            #modelGrid {
+                gap: 0.75rem;
+            }
+
+            /* Mobile — section vertical padding reduced */
+            #premium-pack {
+                padding-top: 1.5rem;
+                padding-bottom: 2.5rem;
+            }
+
+            #faq {
+                padding-top: 2.5rem;
+                padding-bottom: 2.5rem;
+            }
+
+            #faq h2 {
+                margin-bottom: 1.75rem;
+                font-size: clamp(2rem, 9vw, 2.5rem);
+                line-height: 1.1;
+            }
+
+            #faq .faq-heading-full {
+                display: none;
+            }
+
+            #faq .faq-heading-mobile {
+                display: inline;
+            }
+
+            /* Mobile-only: Center and size Premium Pack title */
+            #premium-pack h2 {
+                text-align: center !important;
+            }
+
+            /* Mobile-only styles to reduce top space in Premium Pack pricing boxes */
+            #premium-pack .pricing-card {
+                padding-top: 1.25rem;
+            }
+
+            #premium-pack .pricing-spacer {
+                height: 0.5rem;
+                margin-bottom: 0.75rem;
+            }
+
+            /* Premium Pack — compact mobile pricing layout */
+            #premium-pack > div {
+                width: 100%;
+            }
+
+            #premium-pack h2 {
+                margin-bottom: 0.65rem;
+                font-size: clamp(2.25rem, 9.5vw, 3rem);
+                font-weight: 700;
+                letter-spacing: 0.01em;
+                line-height: 1.08;
+            }
+
+            #premium-pack > div > p {
+                max-width: 100%;
+                margin-right: auto;
+                margin-bottom: 1.5rem;
+                margin-left: auto;
+                padding-right: 0.5rem;
+                padding-left: 0.5rem;
+                font-size: clamp(0.84rem, 3.7vw, 1rem);
+                line-height: 1.4;
+            }
+
+            #premium-pack > div > .grid {
+                width: 100%;
+                max-width: 24rem;
+                margin-right: auto;
+                margin-left: auto;
+                gap: 1rem;
+            }
+
+            #premium-pack .pricing-card {
+                min-width: 0;
+                min-height: 0;
+                padding: 1rem;
+            }
+
+            #premium-pack .pricing-card .pricing-spacer {
+                height: 0.25rem;
+                margin-bottom: 0.5rem;
+            }
+
+            #premium-pack .pricing-card > h3 {
+                margin-bottom: 0.55rem;
+                font-size: 1.35rem;
+                line-height: 1.2;
+            }
+
+            #premium-pack .pricing-card > .flex-grow {
+                margin-bottom: 0.85rem;
+            }
+
+            #premium-pack .pricing-card .text-5xl {
+                font-size: 2.5rem;
+                line-height: 1.05;
+            }
+
+            #premium-pack .pricing-card .text-gray-400 {
+                margin-top: 0.35rem;
+                font-size: 0.9rem;
+            }
+
+            #premium-pack .pricing-card > a {
+                min-height: 42px;
+                padding: 0.6rem 1rem;
+            }
+
+            #premium-pack .pricing-card > div.flex.justify-center {
+                margin-bottom: 0.55rem;
+            }
+
+            #premium-pack .pricing-card > div.flex.justify-center > div {
+                padding: 0.25rem 0.7rem;
+                font-size: 0.72rem;
+                line-height: 1.2;
+            }
+            
+            /* Mobile-only styles for Model Cards to prevent button overlap */
+            .model-card .p-4 {
+                display: flex;
+                flex-direction: column;
+                padding: 0.75rem;
+            }
+            
+            .model-card h3 {
+                font-size: 0.875rem;
+                margin-bottom: 0.5rem;
+                min-height: auto;
+            }
+            
+            .model-card a {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.75rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            
+            .model-card img {
+                height: 10rem;
+            }
+        }
+
+        /* Keep the desktop popup visible at Tailwind's md breakpoint (768px). */
+        @media (min-width: 768px) {
+            #entryPopup.modal.active {
+                align-items: center;
+                justify-content: center;
+                padding: 1.25rem;
+            }
+
+            #entryPopup > div:first-child {
+                display: block !important;
+            }
+        }
+        
+        /* Extra small mobile screens */
+        @media (max-width: 400px) {
+            #entryPopup h2 {
+                font-size: 1.5rem;
+                line-height: 1.875rem;
+                padding-left: 0;
+                padding-right: 0;
+                text-align: center !important;
+            }
+            
+            #premiumModal h2 {
+                text-align: center !important;
+                font-size: 1.5rem;
+            }
+            
+            #mobileSheet .mobile-sheet-header {
+                padding-right: 3.25rem;
+            }
+
+            #mobileSheet .mobile-sheet-plans {
+                gap: 0.55rem;
+                padding-right: 0.6rem;
+                padding-left: 0.6rem;
+            }
+
+            #mobileSheet .mobile-plan {
+                gap: 0.55rem;
+                padding-right: 0.65rem;
+                padding-left: 0.65rem;
+            }
+
+            #mobileSheet .mobile-plan-action {
+                min-width: 6.25rem;
+                padding-right: 0.7rem;
+                padding-left: 0.7rem;
+            }
+        }
+        
+        /* Video Preview Modal - Pillarboxed Container */
+        .preview-shell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: min(90vw, 480px);
+            max-height: min(85vh, 720px);
+            padding: 1rem;
+        }
+        .preview-frame {
+            position: relative;
+            width: 100%;
+            height: min(80vh, 640px);
+            background: linear-gradient(to bottom, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px rgba(8,17,33,0.65);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .preview-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #000;
+        }
+        @media (max-width: 768px) {
+            .preview-shell {
+                width: min(94vw, 360px);
+                max-height: min(80vh, 580px);
+                padding: 0.75rem;
+            }
+            .preview-frame {
+                height: min(75vh, 520px);
+                border-radius: 1rem;
+            }
+        }
+        .preview-close {
+            position: absolute;
+            top: -3rem;
+            right: 0;
+            width: 2.75rem;
+            height: 2.75rem;
+            display: grid;
+            place-items: center;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(6px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .preview-close:hover { background: rgba(135, 206, 235, 0.3); }
+        .preview-close svg { width: 1.5rem; height: 1.5rem; }
+        @media (max-width: 768px) {
+            .preview-close { top: -2.75rem; right: 0; width: 2.75rem; height: 2.75rem; min-width: 44px; min-height: 44px; }
+            .preview-close svg { width: 1.25rem; height: 1.25rem; }
+        }
+        @media (max-width: 480px) {
+            .preview-close { top: -2.5rem; right: 0; width: 2.5rem; height: 2.5rem; min-width: 44px; min-height: 44px; }
+            .preview-close svg { width: 1.125rem; height: 1.125rem; }
+        }
+        @media (max-width: 375px) {
+            .preview-close { top: -2.25rem; right: 0; width: 44px; height: 44px; }
+            .preview-close svg { width: 1rem; height: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav id="mainNav" class="fixed top-0 left-0 right-0 bg-bg-secondary/95 backdrop-blur-sm shadow-lg border-b border-gray-700 z-50 transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 relative">
+                <!-- Desktop left: Check FAQ -->
+                <div class="hidden sm:flex items-center">
+                    <a href="#faq" class="faq-cta faq-cta--desktop font-inter">
+                        <span class="faq-cta-label">CHECK HERE BEFORE BUYING</span>
+                    </a>
+                </div>
+                <!-- Mobile: both buttons side by side, centred -->
+                <div class="faq-nav-mobile flex sm:hidden items-center justify-center w-full gap-3">
+                    <a href="#faq" class="faq-cta faq-cta--mobile font-inter">
+                        <span class="faq-cta-label">CHECK HERE BEFORE BUYING</span>
+                    </a>
+                    <button onclick="openVideoPreview()" class="preview-cta preview-cta--mobile font-inter">
+                        PREVIEW
+                    </button>
+                </div>
+                <!-- Desktop centre: title -->
+                <div class="absolute left-1/2 -translate-x-1/2 hidden sm:flex items-center">
+                    <span class="font-poppins font-bold text-accent text-2xl sm:text-3xl tracking-wide">VAULT LIBRARY</span>
+                </div>
+                <!-- Desktop right: Preview -->
+                <div class="hidden sm:flex items-center">
+                    <button onclick="openVideoPreview()" class="preview-cta font-inter">
+                        PREVIEW
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Video Preview Modal -->
+    <div id="videoPreviewModal" class="modal">
+        <div class="preview-shell relative">
+            <button onclick="closeVideoPreview()" class="preview-close text-white hover:text-accent z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="preview-frame">
+                <video id="previewVideo" controls playsinline webkit-playsinline>
+                    <source src="https://pub-bc390012fdf9484685f9104573d607f3.r2.dev/video.MP4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section px-4">
+        <div class="hero-inner max-w-4xl mx-auto text-center">
+            <h1 class="hero-title font-poppins font-bold text-accent animate-on-scroll">
+                #1 LEAKS PROVIDER
+            </h1>
+            <h2 class="hero-subtitle font-poppins font-bold text-white animate-on-scroll">
+                The Best Prices on the Market
+            </h2>
+        </div>
+    </section>
+
+    <!-- Model Gallery Section -->
+    <section id="gallery" class="pt-8 pb-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Model Grid -->
+            <div id="modelGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Model Card 1 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Sophie Rain">
+                    <img src="attached_assets/sophie_rain_1773354149744.png" alt="Sophie Rain" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Sophie Rain</h3>
+                        <a href="https://buy.stripe.com/9B628s6zYfpD3Eo0HE0oM00" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 2 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lil Tay">
+                    <img src="attached_assets/lil_tay_1773354211163.jpg" alt="Lil Tay" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lil Tay</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 3 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Mikayla Campinos">
+                    <img src="attached_assets/WhatsApp_Image_2026-08-15_at_14.25.59_(2)_1787187603118.jpeg" alt="Mikayla Campinos" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Mikayla Campinos</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 3 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Breckie Hill">
+                    <img src="attached_assets/breckie_hill_1773355312268.jpg" alt="Breckie Hill" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Breckie Hill</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 4 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Omegle + Monkeyapp 🙈">
+                    <img src="attached_assets/WhatsApp_Image_2026-08-15_at_14.25.59_(3)_1787187748928.jpeg" alt="Omegle + Monkeyapp 🙈" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Omegle + Monkeyapp 🙈</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 4 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Ari Kytsya">
+                    <img src="attached_assets/ari_kytsya_1773355566825.webp" alt="Ari Kytsya" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Ari Kytsya</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 5 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Hot4lexi">
+                    <img src="attached_assets/hot4lexi_1773357077829.jpg" alt="Hot4lexi" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Hot4lexi</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 2 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Katie Sigmond">
+                    <img src="attached_assets/katie_sigmond_pfp_1773357090227.jpg" alt="Katie Sigmond" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Katie Sigmond</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 3 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Katiana Kay">
+                    <img src="attached_assets/katiana_kay_1773357129305.jpg" alt="Katiana Kay" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Katiana Kay</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 4 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Iggy Azalea">
+                    <img src="attached_assets/iggy_azalea_1773357181821.jpg" alt="Iggy Azalea" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Iggy Azalea</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 5 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Ash Kash">
+                    <img src="attached_assets/ash_kash_pfp_1773357194196.jpg" alt="Ash Kash" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Ash Kash</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 6 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Corinna Kopf">
+                    <img src="attached_assets/Corinna_Kopf_1773357213031.jpg" alt="Corinna Kopf" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Corinna Kopf</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 7 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Aisha Sofey">
+                    <img src="attached_assets/aishah_sofey_1773357231383.jpg" alt="Aisha Sofey" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Aisha Sofey</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 8 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Amouranth">
+                    <img src="attached_assets/amouranth_1773357258650.jpg" alt="Amouranth" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Amouranth</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 11 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Karely Ruiz">
+                    <img src="attached_assets/karely_ruiz_1773357288165.jpg" alt="Karely Ruiz" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Karely Ruiz</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 12 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Izzy Green">
+                    <img src="attached_assets/izzy_green_pfp_1773357358189.jpg" alt="Izzy Green" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Izzy Green</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 13 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Livvy Dunne">
+                    <img src="attached_assets/livvy_dunne_1776615168592.jpg" alt="Livvy Dunne" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Livvy Dunne</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 14 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Julia Filipo">
+                    <img src="attached_assets/Julia_Filippo_1773360250274.jpg" alt="Julia Filipo" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Julia Filipo</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 15 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Alice Rosenblum">
+                    <img src="attached_assets/489717345_17855890098409644_7400222961476626345_n_1776615055850.jpg" alt="Alice Rosenblum" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Alice Rosenblum</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 16 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="McKinley Richardson">
+                    <img src="attached_assets/Mckinley_Richardson_1773360313995.jpg" alt="McKinley Richardson" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">McKinley Richardson</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 17 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lana Cherry">
+                    <img src="attached_assets/Lanah_Cherry_1773360400073.jpeg" alt="Lana Cherry" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lana Cherry</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 19 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lena the Plug">
+                    <img src="attached_assets/487556083_18065296037504240_8619826545961066602_n_1776614988347.jpg" alt="Lena the Plug" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lena the Plug</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 20 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Megnutt">
+                    <img src="attached_assets/megnutt_1773360517865.jpg" alt="Megnutt" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Megnutt</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 21 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Melimtx">
+                    <img src="attached_assets/Melimtx_1773360529320.jpeg" alt="Melimtx" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Melimtx</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 22 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Mikaela Testa">
+                    <img src="attached_assets/391255640_2019989798371458_2152541663293607183_n_1776615102891.jpg" alt="Mikaela Testa" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Mikaela Testa</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 23 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Rubi Rose">
+                    <img src="attached_assets/320454664_6614873415206315_7689002691874555836_n_1776615134076.jpg" alt="Rubi Rose" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Rubi Rose</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 24 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Sky Bri">
+                    <img src="attached_assets/sky_bri_1773361430674.jpg" alt="Sky Bri" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Sky Bri</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 25 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Sava Schultz">
+                    <img src="attached_assets/sava_pfp_1773361511055.jpg" alt="Sava Schultz" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Sava Schultz</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 26 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Viet Bunny">
+                    <img src="attached_assets/viet_bunny_1773361548839.jpg" alt="Viet Bunny" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Viet Bunny</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 28 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Camilla Araujo">
+                    <img src="attached_assets/camilla_araujo_1773361656704.jpeg" alt="Camilla Araujo" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Camilla Araujo</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 29 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Kira Pregiato">
+                    <img src="attached_assets/model_new_01_1779721367053.jpg" alt="Kira Pregiato" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Kira Pregiato</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 30 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Genesis Mia Lopez">
+                    <img src="attached_assets/genesis_mia_lopez_1779722281795.jpg" alt="Genesis Mia Lopez" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Genesis Mia Lopez</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 31 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Esterbron">
+                    <img src="attached_assets/model_new_03_1779721367054.jpg" alt="Esterbron" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Esterbron</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 32 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Emarrb">
+                    <img src="attached_assets/model_new_04_1779721367055.jpg" alt="Emarrb" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Emarrb</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 33 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lauren Hamden">
+                    <img src="attached_assets/model_new_05_1779721367055.jpg" alt="Lauren Hamden" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lauren Hamden</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 35 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Sariixo">
+                    <img src="attached_assets/model_new_07_1779721367056.jpg" alt="Sariixo" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Sariixo</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 36 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lela Soha">
+                    <img src="attached_assets/model_new_08_1779721367056.jpg" alt="Lela Soha" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lela Soha</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 37 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Toni Camille">
+                    <img src="attached_assets/model_new_09_1779721367056.jpg" alt="Toni Camille" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Toni Camille</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 38 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Bhad Bhabbie">
+                    <img src="attached_assets/model_new_10_1779721367057.jpg" alt="Bhad Bhabbie" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Bhad Bhabbie</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 39 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Malu Trevejo">
+                    <img src="attached_assets/model_new_11_1779721367057.jpg" alt="Malu Trevejo" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Malu Trevejo</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 40 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Graciebon">
+                    <img src="attached_assets/model_new_12_1779721367057.jpg" alt="Graciebon" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Graciebon</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 41 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Celina Smith">
+                    <img src="attached_assets/model_new_13_1779721367057.jpg" alt="Celina Smith" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Celina Smith</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 42 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Mikaela Fuentes">
+                    <img src="attached_assets/model_new_14_1779721367058.jpg" alt="Mikaela Fuentes" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Mikaela Fuentes</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 43 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Alina Rose">
+                    <img src="attached_assets/model_new_15_1779721367058.jpg" alt="Alina Rose" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Alina Rose</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 44 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Emily Black">
+                    <img src="attached_assets/model_new_16_1779721367058.jpg" alt="Emily Black" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Emily Black</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 45 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Lexi Marvel">
+                    <img src="attached_assets/model_new_17_1779721367059.jpg" alt="Lexi Marvel" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Lexi Marvel</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 46 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Piper Rockelle">
+                    <img src="attached_assets/model_new_18_1779721367059.jpg" alt="Piper Rockelle" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Piper Rockelle</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Model Card 48 -->
+                <div class="model-card bg-bg-secondary rounded-2xl overflow-hidden shadow-lg border border-gray-700 animate-on-scroll" data-name="Belle Delphine">
+                    <img src="attached_assets/model_new_20_1779721367060.jpg" alt="Belle Delphine" class="w-full h-64 object-contain bg-gray-900/60">
+                    <div class="p-4">
+                        <h3 class="font-inter font-semibold text-lg mb-3 text-white">Belle Delphine</h3>
+                        <a href="/auth/telegram/start" data-purchase-product="model_access" class="block text-center bg-accent text-gray-900 py-2 rounded-full font-inter font-medium hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Pack Section -->
+    <section id="premium-pack" class="py-20 px-4 bg-gradient-to-b from-bg-primary to-bg-secondary">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-poppins text-4xl md:text-5xl font-bold text-center mb-6 text-white animate-on-scroll">
+                PREMIUM PACK
+            </h2>
+            <p class="text-center text-gray-300 text-lg mb-12 font-inter animate-on-scroll">
+                All the Models Above + Custom Request
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Weekly Plan -->
+                <div class="pricing-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border-2 border-gray-600 animate-on-scroll flex flex-col">
+                    <div class="pricing-spacer h-8 mb-4"></div>
+                    <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Weekly</h3>
+                    <div class="mb-6 flex-grow flex flex-col justify-center">
+                        <div class="text-center">
+                            <div class="text-5xl font-bold text-accent">€7.99</div>
+                            <div class="text-gray-400 font-inter mt-2">/week</div>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="weekly" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all">
+                        Access Now
+                    </a>
+                </div>
+
+                <!-- Monthly Plan (Popular) -->
+                <div class="pricing-card bg-gradient-to-br from-accent/20 to-gray-900 rounded-2xl p-8 border-2 border-accent animate-on-scroll flex flex-col">
+                    <div class="flex justify-center mb-4">
+                        <div class="bg-accent text-gray-900 text-sm font-inter font-semibold px-3 py-1 rounded-full">
+                            POPULAR
+                        </div>
+                    </div>
+                    <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Monthly</h3>
+                    <div class="mb-6 flex-grow flex flex-col justify-center">
+                        <div class="text-center">
+                            <div class="text-5xl font-bold text-accent">€19.99</div>
+                            <div class="text-gray-400 font-inter mt-2">/month</div>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="monthly" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all shadow-lg">
+                        Access Now
+                    </a>
+                </div>
+
+                <!-- Lifetime Plan -->
+                <div class="pricing-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border-2 border-gray-600 animate-on-scroll flex flex-col">
+                    <div class="pricing-spacer h-8 mb-4"></div>
+                    <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Lifetime</h3>
+                    <div class="mb-6 flex-grow flex flex-col justify-center">
+                        <div class="text-center">
+                            <div class="text-5xl font-bold text-accent">€59.99</div>
+                            <div class="text-gray-400 font-inter mt-2">one-time</div>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="lifetime" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all">
+                        Access Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 px-4 bg-bg-primary">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="font-poppins text-4xl md:text-5xl font-bold text-center mb-12 text-white animate-on-scroll">
+                <span class="faq-heading-full">FAQ</span>
+                <span class="faq-heading-mobile" aria-hidden="true">FAQ</span>
+            </h2>
+
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="important-faq bg-bg-secondary rounded-2xl border overflow-hidden animate-on-scroll">
+                    <button onclick="toggleFaq(1)" aria-expanded="false" aria-controls="faq-answer-1" class="important-faq-trigger w-full flex justify-between items-center p-6 text-left transition-colors">
+                        <h3 class="font-inter font-semibold text-lg text-white pr-8">How will I receive the content?</h3>
+                        <svg class="faq-icon w-6 h-6 text-accent flex-shrink-0" id="faq-icon-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer px-6 pb-0 text-gray-300 font-inter" id="faq-answer-1">
+                        <p>After your payment has been successfully confirmed, you will be redirected to the confirmation page. Take a screenshot of this page.</p>
+                        <p class="mt-2">Then send the screenshot to our Telegram support: <a href="https://t.me/adobecreator2" target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-2"> @adobecreator2</a></p>
+                        <p class="mt-2"><strong class="text-accent">IMPORTANT:</strong> Make sure the screenshot clearly shows your successful purchase so we can verify it quickly.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-bg-secondary rounded-2xl border border-gray-700 overflow-hidden animate-on-scroll">
+                    <button onclick="toggleFaq(2)" class="w-full flex justify-between items-center p-6 text-left hover:bg-gray-800/50 transition-colors">
+                        <h3 class="font-inter font-semibold text-lg text-white pr-8">How frequently is the content updated?</h3>
+                        <svg class="faq-icon w-6 h-6 text-accent flex-shrink-0" id="faq-icon-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer px-6 pb-0 text-gray-300 font-inter" id="faq-answer-2">
+                        <p>You will receive the model's full OnlyFans content library, which is updated weekly to ensure you always have the latest leaks and media available.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-bg-secondary rounded-2xl border border-gray-700 overflow-hidden animate-on-scroll">
+                    <button onclick="toggleFaq(3)" class="w-full flex justify-between items-center p-6 text-left hover:bg-gray-800/50 transition-colors">
+                        <h3 class="font-inter font-semibold text-lg text-white pr-8">How can I cancel my subscription?</h3>
+                        <svg class="faq-icon w-6 h-6 text-accent flex-shrink-0" id="faq-icon-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer px-6 pb-0 text-gray-300 font-inter" id="faq-answer-3">
+                        <p>You can cancel your subscription at any time from your Whop account settings or by contacting our support on Telegram: <a href="https://t.me/adobecreator2" target="_blank" class="text-accent hover:underline">https://t.me/adobecreator2</a></p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="bg-bg-secondary rounded-2xl border border-gray-700 overflow-hidden animate-on-scroll">
+                    <button onclick="toggleFaq(4)" class="w-full flex justify-between items-center p-6 text-left hover:bg-gray-800/50 transition-colors">
+                        <h3 class="font-inter font-semibold text-lg text-white pr-8">How do I submit a Custom Model Request?</h3>
+                        <svg class="faq-icon w-6 h-6 text-accent flex-shrink-0" id="faq-icon-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer px-6 pb-0 text-gray-300 font-inter" id="faq-answer-4">
+                        <p>This feature is exclusive to Premium Pack members. If you have the Premium Pack, you gain access to all model channels plus a dedicated Admins Support Group where you can submit your custom model request directly to our team for fulfillment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Section -->
+    <section id="support" class="support-section">
+        <div class="support-card animate-on-scroll">
+            <h2 class="support-heading">SUPPORT</h2>
+            <p class="support-intro">Need help? Contact us:</p>
+            <div class="support-contacts">
+                <div class="support-contact">
+                    <span class="support-contact-label">Telegram:</span>
+                    <a href="https://t.me/adobecreator2" target="_blank" rel="noopener noreferrer" class="support-link">@adobecreator2</a>
+                </div>
+                <div class="support-contact">
+                    <span class="support-contact-label">Email:</span>
+                    <a href="mailto:vaultsupport09@gmail.com" class="support-link">vaultsupport09@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Modal -->
+    <div id="premiumModal" class="modal">
+        <div class="max-w-6xl mx-auto px-4 py-20">
+            <div class="bg-bg-secondary rounded-3xl p-8 md:p-12 relative border border-gray-700 shadow-2xl">
+                <button onclick="closePremiumModal()" class="absolute top-4 right-4 text-4xl text-gray-400 hover:text-accent w-10 h-10 flex items-center justify-center transition-colors">
+                    &times;
+                </button>
+                
+                <h2 class="font-poppins text-4xl md:text-5xl font-bold text-center mb-6 text-white animate-on-scroll">
+                    PREMIUM PACK
+                </h2>
+                
+                <div class="max-w-md mx-auto mb-12 animate-on-scroll">
+                    <ul class="space-y-4 font-inter text-lg text-gray-300">
+                        <li class="flex items-center">
+                            <svg class="w-6 h-6 text-accent mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>Access to all of the models</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-6 h-6 text-accent mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>Custom model request</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Weekly Plan -->
+                    <div class="pricing-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border-2 border-gray-600 animate-on-scroll flex flex-col">
+                        <div class="pricing-spacer h-8 mb-4"></div>
+                        <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Weekly</h3>
+                        <div class="mb-6 flex-grow flex flex-col justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl font-bold text-accent">€6.99</div>
+                                <div class="text-gray-400 font-inter mt-2">/week</div>
+                            </div>
+                        </div>
+                        <a href="/auth/telegram/start" data-purchase-product="weekly" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+
+                    <!-- Monthly Plan (Popular) -->
+                    <div class="pricing-card bg-gradient-to-br from-accent/20 to-gray-900 rounded-2xl p-8 border-2 border-accent animate-on-scroll flex flex-col">
+                        <div class="flex justify-center mb-4">
+                            <div class="bg-accent text-gray-900 text-sm font-inter font-semibold px-3 py-1 rounded-full">
+                                POPULAR
+                            </div>
+                        </div>
+                        <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Monthly</h3>
+                        <div class="mb-6 flex-grow flex flex-col justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl font-bold text-accent">€19.99</div>
+                                <div class="text-gray-400 font-inter mt-2">/month</div>
+                            </div>
+                        </div>
+                        <a href="/auth/telegram/start" data-purchase-product="monthly" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all shadow-lg">
+                            Access Now
+                        </a>
+                    </div>
+
+                    <!-- Lifetime Plan -->
+                    <div class="pricing-card bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border-2 border-gray-600 animate-on-scroll flex flex-col">
+                        <div class="pricing-spacer h-8 mb-4"></div>
+                        <h3 class="font-poppins text-2xl font-bold mb-4 text-white text-center">Lifetime</h3>
+                        <div class="mb-6 flex-grow flex flex-col justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl font-bold text-accent">€59.99</div>
+                                <div class="text-gray-400 font-inter mt-2">one-time</div>
+                            </div>
+                        </div>
+                        <a href="/auth/telegram/start" data-purchase-product="lifetime" class="block text-center bg-accent text-gray-900 py-3 rounded-full font-inter font-semibold hover:bg-opacity-90 transition-all">
+                            Access Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entry Popup -->
+    <div id="entryPopup" class="modal">
+
+        <!-- ── DESKTOP POPUP (hidden on mobile) ── -->
+        <div class="premium-popup-desktop hidden md:block">
+            <div class="premium-popup-shell">
+                <button onclick="closeEntryPopup()" class="premium-popup-close" aria-label="Close Premium Pack">&times;</button>
+                <h2 class="premium-popup-title">PREMIUM PACK</h2>
+                <p class="premium-popup-subtitle">Full Access to All Models<br>Free Custom Requests</p>
+                <div class="premium-popup-grid">
+                    <div class="premium-popup-card">
+                        <div class="premium-popup-badge-slot" aria-hidden="true"></div>
+                        <h3 class="premium-popup-plan-name">Weekly</h3>
+                        <div class="premium-popup-price-group">
+                            <div class="premium-popup-price">€6.99</div>
+                            <div class="premium-popup-period">/week</div>
+                        </div>
+                        <a id="popup-weekly-btn" href="https://whop.com/checkout/plan_AsZBpHzotPTbL" data-purchase-product="weekly" class="premium-popup-action">Access Now</a>
+                    </div>
+                    <div class="premium-popup-card premium-popup-card--popular">
+                        <div class="premium-popup-badge">POPULAR</div>
+                        <h3 class="premium-popup-plan-name">Monthly</h3>
+                        <div class="premium-popup-price-group">
+                            <div class="premium-popup-price">€19.99</div>
+                            <div class="premium-popup-period">/month</div>
+                        </div>
+                        <a id="popup-monthly-btn" href="https://whop.com/checkout/plan_b0j1f8l5dOmMd" data-purchase-product="monthly" class="premium-popup-action">Access Now</a>
+                    </div>
+                    <div class="premium-popup-card">
+                        <div class="premium-popup-badge-slot" aria-hidden="true"></div>
+                        <h3 class="premium-popup-plan-name">Lifetime</h3>
+                        <div class="premium-popup-price-group">
+                            <div class="premium-popup-price">€59.99</div>
+                            <div class="premium-popup-period">one-time</div>
+                        </div>
+                        <a id="popup-lifetime-btn" href="https://whop.com/checkout/plan_7l77jeWNKduLC" data-purchase-product="lifetime" class="premium-popup-action">Access Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── MOBILE POPUP (hidden on desktop) ── -->
+        <div id="mobileSheet" class="mobile-sheet md:hidden">
+            <!-- Close button -->
+            <button onclick="closeEntryPopup()" class="mobile-sheet-close" aria-label="Close Premium Pack">&times;</button>
+            <!-- Header -->
+            <div class="mobile-sheet-header">
+                <div class="mobile-sheet-title">PREMIUM PACK</div>
+                <div class="mobile-sheet-subtitle">Full Access to All Models<br>Free Custom Requests</div>
+            </div>
+            <!-- Plan rows -->
+            <div class="mobile-sheet-plans">
+                <!-- Weekly -->
+                <div class="mobile-plan">
+                    <div class="mobile-plan-info">
+                        <div class="mobile-plan-heading">
+                            <span class="mobile-plan-name">Weekly</span>
+                        </div>
+                        <div class="mobile-plan-price">
+                            <span class="mobile-plan-amount">€6.99</span>
+                            <span class="mobile-plan-period">/week</span>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="weekly" class="mobile-plan-action">Access Now</a>
+                </div>
+                <!-- Monthly (highlighted) -->
+                <div class="mobile-plan mobile-plan--popular">
+                    <div class="mobile-plan-info">
+                        <div class="mobile-plan-heading">
+                            <span class="mobile-plan-name">Monthly</span>
+                            <span class="mobile-plan-badge">POPULAR</span>
+                        </div>
+                        <div class="mobile-plan-price">
+                            <span class="mobile-plan-amount">€19.99</span>
+                            <span class="mobile-plan-period">/month</span>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="monthly" class="mobile-plan-action">Access Now</a>
+                </div>
+                <!-- Lifetime -->
+                <div class="mobile-plan">
+                    <div class="mobile-plan-info">
+                        <div class="mobile-plan-heading">
+                            <span class="mobile-plan-name">Lifetime</span>
+                        </div>
+                        <div class="mobile-plan-price">
+                            <span class="mobile-plan-amount">€59.99</span>
+                            <span class="mobile-plan-period">one-time</span>
+                        </div>
+                    </div>
+                    <a href="/auth/telegram/start" data-purchase-product="lifetime" class="mobile-plan-action">Access Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Intersection Observer for Scroll Animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all elements with animate-on-scroll class
+        document.addEventListener('DOMContentLoaded', () => {
+            const animatedElements = document.querySelectorAll('.animate-on-scroll');
+            animatedElements.forEach(el => observer.observe(el));
+        });
+
+        // Hide nav on scroll down (mobile only), show on scroll up
+        (function() {
+            const nav = document.getElementById('mainNav');
+            let lastScrollY = window.scrollY;
+            window.addEventListener('scroll', function() {
+                if (window.innerWidth >= 640) return; // desktop: do nothing
+                const currentScrollY = window.scrollY;
+                if (currentScrollY > lastScrollY && currentScrollY > 60) {
+                    nav.style.transform = 'translateY(-100%)';
+                } else {
+                    nav.style.transform = 'translateY(0)';
+                }
+                lastScrollY = currentScrollY;
+            }, { passive: true });
+        })();
+
+        // Premium Modal Functions
+        function openPremiumModal() {
+            const modal = document.getElementById('premiumModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Re-observe modal elements for animation
+            const modalElements = modal.querySelectorAll('.animate-on-scroll');
+            modalElements.forEach(el => {
+                el.classList.remove('visible');
+                observer.observe(el);
+            });
+        }
+
+        function closePremiumModal() {
+            const modal = document.getElementById('premiumModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('premiumModal').addEventListener('click', (e) => {
+            if (e.target.id === 'premiumModal') {
+                closePremiumModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePremiumModal();
+                closeEntryPopup();
+                closeVideoPreview();
+            }
+        });
+
+        // Video Preview Modal Functions
+        function openVideoPreview() {
+            const modal = document.getElementById('videoPreviewModal');
+            const video = document.getElementById('previewVideo');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            video.play();
+        }
+        function closeVideoPreview() {
+            const modal = document.getElementById('videoPreviewModal');
+            const video = document.getElementById('previewVideo');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            video.pause();
+            video.currentTime = 0;
+        }
+        document.getElementById('videoPreviewModal').addEventListener('click', (e) => {
+            if (e.target.id === 'videoPreviewModal') closeVideoPreview();
+        });
+
+        // Entry Popup Functions
+        function openEntryPopup() {
+            const popup = document.getElementById('entryPopup');
+            popup.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEntryPopup() {
+            const popup = document.getElementById('entryPopup');
+            popup.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Show entry popup 3 seconds after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                openEntryPopup();
+            }, 3000);
+        });
+
+        // Product keys live in one place. Individual buttons only identify which
+        // configured product was selected; the backend validates the same keys.
+        const purchaseCheckoutUrls = Object.freeze({
+            model_access: 'https://whop.com/checkout/plan_7asaiA66TkTvL',
+            weekly: 'https://whop.com/checkout/plan_AsZBpHzotPTbL',
+            monthly: 'https://whop.com/checkout/plan_b0j1f8l5dOmMd',
+            lifetime: 'https://whop.com/checkout/plan_7l77jeWNKduLC',
+        });
+
+        document.querySelectorAll('a[data-purchase-product]').forEach((button) => {
+            const checkoutUrl = purchaseCheckoutUrls[button.dataset.purchaseProduct];
+            if (checkoutUrl) {
+                button.href = checkoutUrl;
+            }
+        });
+
+        // Close popup when clicking outside
+        document.getElementById('entryPopup').addEventListener('click', (e) => {
+            if (e.target.id === 'entryPopup') {
+                closeEntryPopup();
+            }
+        });
+
+        // FAQ Accordion Toggle
+        function toggleFaq(id) {
+            const answer = document.getElementById(`faq-answer-${id}`);
+            const icon = document.getElementById(`faq-icon-${id}`);
+            
+            const isOpen = answer.classList.toggle('active');
+            icon.classList.toggle('active');
+
+            const trigger = answer.previousElementSibling;
+            if (trigger && trigger.matches('button')) {
+                trigger.setAttribute('aria-expanded', String(isOpen));
+            }
+            const faqItem = answer.closest('.important-faq');
+            if (faqItem) {
+                faqItem.classList.toggle('is-open', isOpen);
+            }
+        }
+
+    </script>
+</body>
+</html>
